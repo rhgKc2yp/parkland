@@ -55,7 +55,9 @@ isolation profile. No permissions have been widened in either mode.
 * The Gate release tag must resolve to `GATE_COMMIT` in
   `internal/gatepayload/pin.mk`, and the version must match `go.mod`.
 * `go mod download all` is executed only during preparation in a fresh cache;
-  the checked-in module lockfiles must remain unchanged. The staged file
+  extra checksums for unused transitive modules may be added temporarily;
+  existing checksums are checked and the upstream lockfile is restored. The
+  checked-in module lockfiles remain unchanged. The staged file
   proxy contains only `.mod`, `.info` and source `.zip` files, with no toolchain,
   precompiled application or Gate release archive. The proxy lock records
   original URLs and byte hashes for downstream packaging.

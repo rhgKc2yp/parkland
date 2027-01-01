@@ -17,7 +17,13 @@ case "$prefix" in /*) ;; *) echo 'PREFIX must be absolute' >&2; exit 2;; esac
 GO=${GO:-go}
 GOFMT=${GOFMT:-gofmt}
 work=$(mktemp -d)
-trap 'rm -rf "$work"' EXIT
+cleanup() {
+    if [ -d "$work/modcache" ]; then
+        chmod -R u+w "$work/modcache"
+    fi
+    rm -rf "$work"
+}
+trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 export GOENV=off GOWORK=off GOTOOLCHAIN=local GOFLAGS='-mod=readonly -buildvcs=false'
 export GOPROXY="file://$proxy" GOSUMDB=off GOPRIVATE= GONOPROXY=none GONOSUMDB= GOINSECURE=
@@ -31,7 +37,7 @@ arch=$(uname -m)
 payload=internal/gatepayload/data/gate.tar.gz
 [ ! -e "$payload" ] || { echo "unexpected existing $payload (remove it before building)" >&2; exit 1; }
 # Remove only the payload created by this invocation, on both success/failure.
-trap 'rm -f "$payload"; rm -rf "$work"' EXIT
+trap 'rm -f "$payload"; cleanup' EXIT
 if [ "$mode" = with-gate ]; then
     gate_version=$(awk '$1 == "GATE_VERSION" {print $3}' internal/gatepayload/pin.mk)
     [ "$(awk '$1 == "github.com/flatpark/gate" {print $2}' go.mod)" = "v$gate_version" ] || { echo 'gate pin mismatch' >&2; exit 1; }

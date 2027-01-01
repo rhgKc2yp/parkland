@@ -16,7 +16,13 @@ gate_commit=$(awk '$1 == "GATE_COMMIT" {print $3}' "$pin")
 }
 mkdir -p .cache
 work=$(mktemp -d "$root/.cache/flatpak-source.XXXXXX")
-trap 'rm -rf "$work"' EXIT
+cleanup() {
+    if [ -d "$work/modcache" ]; then
+        chmod -R u+w "$work/modcache"
+    fi
+    rm -rf "$work"
+}
+trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 stage=$work/stage
 mkdir -p "$stage/parkland" "$stage/go-proxy" "$work/modcache"
@@ -44,7 +50,17 @@ for module in parkland gate; do
     cp "$stage/$module/go.sum" "$work/$module.sum"
     (cd "$stage/$module" && "$GO" mod download all)
     cmp "$stage/$module/go.mod" "$work/$module.mod"
-    cmp "$stage/$module/go.sum" "$work/$module.sum"
+    # Downloading the entire graph may add checksums for modules unused by
+    # the build. Check the original entries and restore the upstream lockfile.
+    LC_ALL=C sort -u "$work/$module.sum" > "$work/$module.sum.original"
+    LC_ALL=C sort -u "$stage/$module/go.sum" > "$work/$module.sum.downloaded"
+    LC_ALL=C comm -23 "$work/$module.sum.original" "$work/$module.sum.downloaded" > "$work/$module.sum.missing"
+    if [ -s "$work/$module.sum.missing" ]; then
+        echo "existing Go checksums changed for $module" >&2
+        cat "$work/$module.sum.missing" >&2
+        exit 1
+    fi
+    cp "$work/$module.sum" "$stage/$module/go.sum"
 done
 # Only proxy protocol source files, no compiled objects, extracted cache,
 # credentials, locks, sumdb cache or toolchains. Record byte hashes/URLs for
