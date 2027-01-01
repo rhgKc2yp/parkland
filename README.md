@@ -56,6 +56,10 @@ language is English and translations live in
 [`locales/`](locales/): a new
 language is one file there (see [TRANSLATING.md](TRANSLATING.md)).
 
+## Building a Flatpak from source
+
+See [offline source builds](docs/flatpak-source.md) for the GNOME SDK build, with or without an embedded gate payload.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).

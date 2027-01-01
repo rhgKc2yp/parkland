@@ -6,5 +6,7 @@
 # (development: ../gate/.build/dist/...). Keep the version the
 # same as go.mod's github.com/flatpark/gate.
 GATE_VERSION := 0.1.3
+# Source-only builds verify the release tag against this commit.
+GATE_COMMIT := 75f3a94fd7f992f8d9eb5737cabcb7de3c509755
 GATE_SHA256_x86_64 := 13571213fa4a402dc9d9c8463227114b253b3b542c2ba91519f8bcb545ba7648
 GATE_SHA256_aarch64 := c76a22033b0075f2bc6e9b6320fe9fad39850266990eaf91a4974ccb7946f2d1

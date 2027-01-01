@@ -31,8 +31,8 @@ MANIFEST := packaging/flatpak/$(APP_ID).yml
 # the container's own (cgo flags differ).
 GATE    := $(abspath $(CURDIR)/../gate)
 GATE_MOUNT := $(if $(shell grep -s '^replace github.com/flatpark/gate' go.mod; grep -s 'gate' go.work),-v "$(GATE)":/gate:ro)
-GOROOT   := $(shell $(GO) env GOROOT)
-MODCACHE := $(shell $(GO) env GOMODCACHE)
+GOROOT   = $(shell $(GO) env GOROOT)
+MODCACHE = $(shell $(GO) env GOMODCACHE)
 PODMAN_RUN = podman run --rm --user "$$(id -u):$$(id -g)" \
 	-v "$(CURDIR)":/work -w /work \
 	$(GATE_MOUNT) \
@@ -42,7 +42,7 @@ PODMAN_RUN = podman run --rm --user "$$(id -u):$$(id -g)" \
 	-e GOMODCACHE=/go/pkg/mod -e GOCACHE=/go/cache -e HOME=/tmp \
 	$(IMAGE)
 
-.PHONY: all build test lint gui gui-host image flatpak swap unswap clean payload
+.PHONY: all build test lint gui gui-host image flatpak swap unswap clean payload flatpak-source-prepare flatpak-source-build flatpak-source
 
 all: lint test build
 
@@ -109,6 +109,23 @@ flatpak: gui
 	flatpak run org.flatpak.Builder --force-clean --disable-rofiles-fuse --repo=.cache/repo .cache/flatpak-build $(MANIFEST)
 	flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo .cache/repo .cache/$(APP_ID).flatpak $(APP_ID)
 	flatpak install --user -y --noninteractive --reinstall --bundle .cache/$(APP_ID).flatpak
+
+# Source-only Flatpak workflow. Preparation may use the network; Builder never
+# does. The staged sources and the OSTree repo are separate from make flatpak.
+GATE_MODE ?= with-gate
+SOURCE_MANIFEST := packaging/flatpak/source/$(APP_ID).yml
+SOURCE_REPO := .cache/flatpak-source-repo
+SOURCE_BUILD := .cache/flatpak-source-build
+FLATPAK_BUILDER ?= flatpak run org.flatpak.Builder
+
+flatpak-source-prepare:
+	GO="$(GO)" GATE_MODE="$(GATE_MODE)" VERSION="$(VERSION)" scripts/prepare-flatpak-source.sh
+
+flatpak-source-build:
+	$(FLATPAK_BUILDER) --force-clean --disable-download --repo=$(SOURCE_REPO) $(SOURCE_BUILD) $(SOURCE_MANIFEST)
+
+flatpak-source: flatpak-source-prepare
+	$(MAKE) flatpak-source-build
 
 # Quick look at a change in the installed app (user installation, from any
 # remote): the binary is extra-data (files/extra/, written by apply_extra,

@@ -27,8 +27,8 @@
   <url type="bugtracker">https://github.com/flatpark/parkland/issues</url>
   <url type="vcs-browser">https://github.com/flatpark/parkland</url>
   <description>
-    <p>Parkland is Flatseal, Warehouse and FlatPark's own features in one window, for every installed Flatpak app from any remote (Flathub, FlatPark, others, local bundles). This package ships the official release build of flatpark/parkland unmodified.</p>
-    <p xml:lang="zh-Hans">Parkland = Flatseal + Warehouse + FlatPark 的专属功能，在一个窗口里管理所有已安装的 Flatpak 应用，不分来源（Flathub、FlatPark、其他 remote、本地安装包）。本包原样打包 flatpark/parkland 的官方发布构建。</p>
+    <p>Parkland is Flatseal, Warehouse and FlatPark's own features in one window, for every installed Flatpak app from any remote (Flathub, FlatPark, others, local bundles).</p>
+    <p xml:lang="zh-Hans">Parkland = Flatseal + Warehouse + FlatPark 的专属功能，在一个窗口里管理所有已安装的 Flatpak 应用，不分来源（Flathub、FlatPark、其他 remote、本地安装包）。</p>
     <ul>
       <li>Permissions, like Flatseal: shares, sockets, devices, features, files, persistent folders, environment, session and system bus names, USB devices, and portal permissions (background, notifications, microphone, speakers, camera, location). Changes are written to your user override exactly as flatpak override writes them, so with it you no longer need Flatseal.</li>
       <li xml:lang="zh-Hans">权限，与 Flatseal 对等：共享、套接字、设备、特性、文件、持久化目录、环境变量、会话与系统总线名字、USB 设备，以及门户权限（后台、通知、麦克风、扬声器、摄像头、位置）。改动写入你的用户级 override，与 flatpak override 写出的逐字一致；装了它就不再需要 Flatseal。</li>
@@ -101,23 +101,23 @@
   <content_rating type="oars-1.1"/>
   <screenshots>
     <screenshot type="default">
-      <image>https://raw.githubusercontent.com/flatpark/parkland/main/docs/preview/app.png</image>
+      <image>https://raw.githubusercontent.com/flatpark/parkland/30aa4f02ff2af951517e45e63549733e89463e86/docs/preview/app.png</image>
       <caption>An app's permissions, with where each comes from</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/flatpark/parkland/main/docs/preview/disk.png</image>
+      <image>https://raw.githubusercontent.com/flatpark/parkland/30aa4f02ff2af951517e45e63549733e89463e86/docs/preview/disk.png</image>
       <caption>How much room an app and its data take</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/flatpark/parkland/main/docs/preview/global.png</image>
+      <image>https://raw.githubusercontent.com/flatpark/parkland/30aa4f02ff2af951517e45e63549733e89463e86/docs/preview/global.png</image>
       <caption>The global override, for every app</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/flatpark/parkland/main/docs/preview/runtime.png</image>
+      <image>https://raw.githubusercontent.com/flatpark/parkland/30aa4f02ff2af951517e45e63549733e89463e86/docs/preview/runtime.png</image>
       <caption>Installed runtimes and what keeps them</caption>
     </screenshot>
     <screenshot>
-      <image>https://raw.githubusercontent.com/flatpark/parkland/main/docs/preview/settings.png</image>
+      <image>https://raw.githubusercontent.com/flatpark/parkland/30aa4f02ff2af951517e45e63549733e89463e86/docs/preview/settings.png</image>
       <caption>Parkland's settings, in Chinese and the light theme</caption>
     </screenshot>
   </screenshots>

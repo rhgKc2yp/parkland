@@ -1,0 +1,62 @@
+name: Flatpak source build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [with-gate, without-gate]
+        runner: [ubuntu-latest, ubuntu-26.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Install Flatpak SDK and Builder (network preparation)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak dbus-x11
+          flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak install --user --noninteractive -y flathub \
+            org.flatpak.Builder org.gnome.Platform//51 org.gnome.Sdk//51 \
+            org.freedesktop.Sdk.Extension.golang//26.08
+      - name: Prepare locked source snapshot
+        run: make flatpak-source-prepare GATE_MODE=${{ matrix.mode }} VERSION=ci-${GITHUB_SHA::12}
+      - name: Build from source without downloads
+        run: make flatpak-source-build
+      - name: Install and smoke test the actual Flatpak
+        run: |
+          flatpak install --user --noninteractive -y .cache/flatpak-source-repo org.flatpark.Parkland
+          test "$(flatpak run org.flatpark.Parkland --version)" = "ci-${GITHUB_SHA::12}"
+          flatpak run org.flatpark.Parkland --dump --no-disk > dump.json
+          python3 - '${{ matrix.mode }}' <<'PY'
+          import json, sys
+          from pathlib import Path
+          d = json.loads(Path('dump.json').read_text())
+          assert d['in_sandbox'], d
+          pin = next(line.split()[2] for line in Path('internal/gatepayload/pin.mk').read_text().splitlines() if line.startswith('GATE_VERSION '))
+          assert d.get('gate_carried', '') == (pin if sys.argv[1] == 'with-gate' else ''), d
+          PY
+      - name: Export bundle
+        run: flatpak build-bundle .cache/flatpak-source-repo parkland-${{ matrix.mode }}.flatpak org.flatpark.Parkland
+      - uses: actions/upload-artifact@v7
+        with:
+          name: parkland-${{ matrix.runner }}-${{ matrix.mode }}
+          path: |
+            parkland-${{ matrix.mode }}.flatpak
+            .cache/flatpak-source/go-proxy-lock.json
+          if-no-files-found: error
+          include-hidden-files: true
